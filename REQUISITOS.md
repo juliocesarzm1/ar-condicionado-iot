@@ -6,7 +6,7 @@
 ---
 
 ## 1. Visão Geral e Objetivo do Projeto
-*(Responsável: Pessoa 1 — Hardware & Acabamento)*
+*(Responsável: Julio Cesar — Hardware & Acabamento)*
 
 * **Problema a ser resolvido:** [Descrever o desperdício de energia e desconforto térmico causados pelo controle manual de climatização]
 * **Objetivo da solução:** [Explicar como o ESP32 automatiza o ar-condicionado cruzando sensores locais, previsão do tempo e calendário]
@@ -15,7 +15,7 @@
 ---
 
 ## 2. Levantamento de Hardware e Componentes
-*(Responsável: Pessoa 1 — Hardware & Acabamento)*
+*(Responsável: Julio Cesar — Hardware & Acabamento)*
 
 | Componente | Modelo / Especificação | Pino(s) no ESP32 | Função no Sistema |
 | :--- | :--- | :--- | :--- |
@@ -31,7 +31,7 @@
 ---
 
 ## 3. Requisitos Funcionais (RF)
-*(Responsável: Pessoa 2 — Display & Tratamento de Falhas)*
+*(Responsável: João Pedro — Display & Tratamento de Falhas)*
 
 * **RF01 — Monitoramento Ambiental Interno:** O sistema deve ler periodicamente a temperatura, umidade, presença e luminosidade do ambiente.
 * **RF02 — Consulta de Dados Externos:** O sistema deve consultar a temperatura externa (Open-Meteo) e verificar dias úteis/feriados (BrasilAPI).
@@ -46,7 +46,7 @@
 ---
 
 ## 4. Integrações com APIs Externas
-*(Responsável: Pessoa 3 — APIs & Regras de Negócio)*
+*(Responsável: Henrique — APIs & Regras de Negócio)*
 
 * **API 1 — Clima Atual (Open-Meteo):**
   * **Endpoint:** `https://api.open-meteo.com/v1/forecast?latitude=-23.62&longitude=-46.55¤t=temperature_2m`
@@ -60,7 +60,7 @@
 ---
 
 ## 5. Regras de Negócio (RN)
-*(Responsável: Pessoa 3 — APIs & Regras de Negócio)*
+*(Responsável: Henrique — APIs & Regras de Negócio)*
 
 * **RN01 (Ocupação):** O ar-condicionado só pode ser ligado automaticamente se houver presença detectada (`PIR == 1`) nos últimos [X] minutos.
 * **RN02 (Conforto Térmico):** Com presença ativa, o ar-condicionado liga se a temperatura interna for superior a [24°C] e desliga ao atingir [21°C] (histerese).
@@ -72,7 +72,7 @@
 ---
 
 ## 6. Arquitetura em Nuvem (AWS IoT Core & DynamoDB)
-*(Responsável: Pessoa 4 — AWS & Credenciais)*
+*(Responsável: Luy — AWS & Credenciais)*
 
 * **Autenticação:** Certificados X.509 (Device Certificate, Private Key e Amazon Root CA 1) armazenados exclusivamente em `src/secrets.cpp` (ignorado pelo Git).
 * **Tópicos MQTT:**
