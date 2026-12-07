@@ -8,9 +8,9 @@
 ## 1. Visão Geral e Objetivo do Projeto
 *(Responsável: Pessoa 1 — Hardware & Acabamento)*
 
-* **Problema a ser resolvido:** [Descrever o desperdício de energia e desconforto térmico causados pelo controle manual de climatização]
-* **Objetivo da solução:** [Explicar como o ESP32 automatiza o ar-condicionado cruzando sensores locais, previsão do tempo e calendário]
-* **Cenário de aplicação:** [Ambiente corporativo / sala de aula / residencial]
+* **Problema a ser resolvido:** Reduzir o desperdício de energia e ajustar a temperatura do ar-condicionado automaticamente
+* **Objetivo da solução:** Fazer com que o ESP32 automatize o ar-condicionado cruzando sensores locais, como o de temperatura e umidade.
+* **Cenário de aplicação:** Sala de aula do SENAI
 
 ---
 
