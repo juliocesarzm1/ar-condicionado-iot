@@ -30,19 +30,20 @@
 
 ---
 
-## 3. Requisitos Funcionais (RF)
-*(Responsável: Pessoa 2 — Display & Tratamento de Falhas)*
+## 3. Requisitos do Módulo de Interface Local (Display LCD I2C)
+### Requisitos Funcionais (RF)
+* **RF-DISP-01 (Exibição de Leituras Ambientais):** O display LCD 16x2 deve exibir a temperatura ambiente atual (°C), a temperatura alvo definida e a umidade relativa do ar (%).
+* **RF-DISP-02 (Alternância de Telas):** O utilizador deve conseguir alternar entre a tela principal (Temperatura/Status do Ar-Condicionado) e a tela secundária (Umidade/Detalhes) através de um botão físico.
+* **RF-DISP-03 (Hierarquia de Avisos Críticos):** O display deve sobrepor as telas normais para exibir alertas prioritários na seguinte ordem:
+  1. Falha de leitura nos sensores (`ERRO SENSOR`);
+  2. Bloqueio por feriado ou fora de expediente (`MODO FERIADO`);
+  3. Desligamento automático por ausência de ocupação (`SALA VAZIA / STANDBY`).
+* **RF-DISP-04 (Estado de Operação):** O visor deve indicar claramente se o ar-condicionado se encontra `LIGADO` ou `DESLIGADO`.
 
-* **RF01 — Monitoramento Ambiental Interno:** O sistema deve ler periodicamente a temperatura, umidade, presença e luminosidade do ambiente.
-* **RF02 — Consulta de Dados Externos:** O sistema deve consultar a temperatura externa (Open-Meteo) e verificar dias úteis/feriados (BrasilAPI).
-* **RF03 — Automação da Climatização:** O sistema deve ligar, desligar ou ajustar o estado do ar-condicionado com base na matriz de regras de negócio.
-* **RF04 — Interface Local (Display LCD):** O sistema deve exibir no display LCD as leituras atuais, o estado do ar-condicionado e eventuais mensagens de falha.
-* **RF05 — Acionamento Manual (Override):** O sistema deve permitir alternar o modo de operação localmente por meio do botão físico.
-* **RF06 — Telemetria em Nuvem (MQTT):** O sistema deve publicar os dados dos sensores e o estado atual no AWS IoT Core.
-* **RF07 — Sincronização de Estado (Device Shadow):** O sistema deve manter os estados `reported` e `desired` sincronizados com o AWS IoT Device Shadow.
-* **RF08 — Comandos Remotos:** O sistema deve receber comandos via tópico MQTT dedicado e publicar a confirmação de execução.
-* **RF09 — Persistência Histórica:** Os dados de telemetria filtrados e enriquecidos devem ser armazenados no Amazon DynamoDB.
-
+### Requisitos Não Funcionais (RNF)
+* **RNF-DISP-01 (Comunicação I2C):** O display deve comunicar com o ESP32 via protocolo I2C (endereço padrão `0x27`), utilizando os pinos `GPIO 21` (SDA) e `GPIO 22` (SCL).
+* **RNF-DISP-02 (Atualização Não Bloqueante):** A taxa de atualização do ecrã deve ser controlada por temporização via `millis()` (intervalo de 500 ms) para evitar *flickering* e não bloquear a execução dos demais módulos.
+* **RNF-DISP-03 (Legibilidade):** As mensagens devem respeitar o limite físico de 16 colunas por 2 linhas sem cortes de palavras essenciais ou caracteres residuais de telas anteriores.
 ---
 
 ## 4. Integrações com APIs Externas
