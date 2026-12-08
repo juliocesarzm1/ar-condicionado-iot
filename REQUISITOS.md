@@ -24,14 +24,28 @@ O sistema resolve esse problema automatizando o monitoramento ambiental e o cont
 
 ---
 
+### Requisitos Funcionais (RF)
+* **RF-DISP-01 (Exibição de Leituras Ambientais):** O display LCD 16x2 deve exibir a temperatura ambiente atual (°C), a temperatura alvo definida e a umidade relativa do ar (%).
+* **RF-DISP-02 (Alternância de Telas):** O utilizador deve conseguir alternar entre a tela principal (Temperatura/Status do Ar-Condicionado) e a tela secundária (Umidade/Detalhes) através de um botão físico.
+* **RF-DISP-03 (Hierarquia de Avisos Críticos):** O display deve sobrepor as telas normais para exibir alertas prioritários na seguinte ordem:
+  1. Falha de leitura nos sensores (`ERRO SENSOR`);
+  2. Bloqueio por feriado ou fora de expediente (`MODO FERIADO`);
+  3. Desligamento automático por ausência de ocupação (`SALA VAZIA / STANDBY`).
+* **RF-DISP-04 (Estado de Operação):** O visor deve indicar claramente se o ar-condicionado se encontra `LIGADO` ou `DESLIGADO`.
+
+### Requisitos Não Funcionais (RNF)
+* **RNF-DISP-01 (Comunicação I2C):** O display deve comunicar com o ESP32 via protocolo I2C (endereço padrão `0x27`), utilizando os pinos `GPIO 21` (SDA) e `GPIO 22` (SCL).
+* **RNF-DISP-02 (Atualização Não Bloqueante):** A taxa de atualização do ecrã deve ser controlada por temporização via `millis()` (intervalo de 500 ms) para evitar *flickering* e não bloquear a execução dos demais módulos.
+* **RNF-DISP-03 (Legibilidade):** As mensagens devem respeitar o limite físico de 16 colunas por 2 linhas sem cortes de palavras essenciais ou caracteres residuais de telas anteriores.
+
 ## 3. Lista de Materiais (Hardware)
 
 | Componente | Modelo / Especificação | Pino(s) no ESP32-S3 | Função no Sistema |
 | :--- | :--- | :--- | :--- |
 | Microcontrolador | ESP32-S3 DevKitC-1 | — | Processamento, Wi-Fi e comunicação MQTT com TLS |
 | Sensor de Temp. e Umidade | DHT22 | GPIO 4 | Leitura da temperatura e umidade interna da sala |
-| Sensor de Presença | PIR HC-SR501 | GPIO 15 | Detecção de presença/ocupação na sala de aula | WIP
-| Sensor de Luminosidade | LDR + Resistor 10kΩ | GPIO 1 (ADC) | Identificação de iluminação interna / período noturno | WIP
+| Sensor de Presença | PIR HC-SR501 | GPIO 15 | Detecção de presença/ocupação na sala de aula |
+| Sensor de Luminosidade | LDR + Resistor 10kΩ | GPIO 1 (ADC) | Identificação de iluminação interna / período noturno |
 | Display | LCD 16x2 com módulo I2C | SDA: GPIO 8 / SCL: GPIO 9 | Exibição das leituras, dados da API, status Wi-Fi/AWS e alertas |
 | Atuador 1 (Ar-Condicionado) | LED Verde + Resistor 220Ω (ou Módulo Relé) | GPIO 5 | Indica/aciona o estado ligado/desligado do ar-condicionado |
 | Atuador 2 (Status / Alerta) | LED Vermelho + Resistor 220Ω | GPIO 6 | Sinalização visual de alerta crítico ou falha de conexão |
@@ -41,15 +55,19 @@ O sistema resolve esse problema automatizando o monitoramento ambiental e o cont
 
 ## 4. Requisitos Funcionais (RF)
 
-- **RF01:** 
-- **RF02:** 
-- **RF03:**
-- **RF04:** 
+- **RF01 (Exibição de Leituras Ambientais no LCD):** O display LCD 16x2 deve exibir a temperatura interna (`In`), a temperatura externa (`Ex`), a temperatura alvo definida (`°C`) e a umidade relativa do ar (`%`).
+- **RF02 (Alternância Automática e Manual de Telas):** O sistema deve alternar automaticamente a cada 4 segundos entre a tela principal (Temperaturas e Modo/Alvo) e a tela secundária (Umidade, Presença PIR, Modo Noite e Feriado), permitindo também o avanço manual imediato por toque curto no botão físico (`GPIO 7`).
+- **RF03 (Estado de Operação e Conectividade):** O visor deve indicar claramente o modo de operação atual do ar-condicionado e o estado de conexão com Wi-Fi e AWS IoT Core.
+- **RF04 (Hierarquia de Avisos Críticos e Tratamento de Falhas):** O display deve sobrepor as telas normais para exibir alertas prioritários na seguinte ordem de severidade:
+  1. Falha de leitura no sensor DHT (`ERRO: SENSOR DHT` / `MODO SEGUR. 23C`);
+  2. Alerta ambiental crítico (`ALERTA! VERIFIC.` / `CALOR/UMID ALTA`);
+  3. Perda de conexão com a rede (`AVISO: SEM WIFI` / `MODO OFFLINE`);
+  4. Indisponibilidade da API externa (`AVISO: FALHA API` / `CACHE CLIMA ATIV`).
 - **RF05:** 
-- **RF06:**
-- **RF07:**
+- **RF06:** 
+- **RF07:** 
 - **RF08:** 
-- **RF09:**
+- **RF09:** 
 - **RF10:** 
 
 ---
@@ -57,12 +75,11 @@ O sistema resolve esse problema automatizando o monitoramento ambiental e o cont
 ## 5. Requisitos Não Funcionais (RNF)
 
 - **RNF01 (Segurança):** 
-- **RNF02 (Desempenho):**
-- **RNF03 (Disponibilidade e Tolerância a Falhas):*
-- **RNF04 (Usabilidade):** A
-- **RNF05 (Manutenibilidade):**
+- **RNF02 (Desempenho e Atualização Não Bloqueante):** A temporização de troca de telas e atualização do display LCD deve ser controlada via `millis()` sem o uso de `delay()` bloqueante, evitando *flickering* e garantindo resposta imediata ao botão e aos demais módulos.
+- **RNF03 (Disponibilidade e Tolerância a Falhas):** Em caso de falha nos sensores ou perda de conexão com a internet/API, o sistema deve manter a operação local segura e sinalizar o aviso correspondente no LCD.
+- **RNF04 (Usabilidade e Legibilidade):** As mensagens exibidas no LCD devem respeitar o limite físico de 16 colunas por 2 linhas com formatação fixa, sem cortes de palavras essenciais ou caracteres residuais de telas anteriores.
+- **RNF05 (Manutenibilidade e Comunicação I2C):** O display deve comunicar com o ESP32-S3 via protocolo I2C (endereço padrão `0x27`) nos pinos `GPIO 8` (SDA) e `GPIO 9` (SCL), permitindo fácil substituição e diagnóstico via monitor serial.
 - **RNF06 (Custo):**
----
 
 ## 6. Regras de Negócio (RN)
 

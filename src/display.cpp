@@ -9,7 +9,18 @@ int telaAtual = 0;
 const unsigned long INTERVALO_TELA_MS = 4000;
 
 void iniciarDisplay() {
+    Serial.println("[Display] Iniciando barramento I2C...");
     Wire.begin(PIN_SDA, PIN_SCL);
+    
+   
+    Wire.beginTransmission(0x27);
+    byte erro = Wire.endTransmission();
+    if (erro == 0) {
+        Serial.println("[Display] LCD I2C (0x27) encontrado com sucesso!");
+    } else {
+        Serial.println("[Display] ERRO: LCD nao encontrado em 0x27! Verifique SDA/SCL/VCC/GND.");
+    }
+
     lcd.init();
     lcd.backlight();
     lcd.clear();
