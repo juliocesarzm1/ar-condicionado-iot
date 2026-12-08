@@ -4,7 +4,7 @@
 const char WIFI_SSID[] = "NOME_DA_REDE_WIFI";
 const char WIFI_PASSWORD[] = "SENHA_DO_WIFI";
 
-const char AWS_IOT_ENDPOINT[] = "SEU_ENDPOINT-ats.iot.us-east-1.amazonaws.com";
+const char AWS_IOT_ENDPOINT[] = "a2akfq9afge8ft-ats.iot.us-east-1.amazonaws.com";
 const char DISPOSITIVO[] = "esp32-mesa-peach";
 
 const char TOPICO_TELEMETRIA[] = "senai134/esp32-mesa-peach/telemetria";
