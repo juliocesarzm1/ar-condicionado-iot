@@ -41,3 +41,7 @@ void definirEstadoAr(bool ligar) {
 bool obterEstadoAr() {
     return estadoArAtual;
 }
+
+const char* obterTextoEstadoAr() {
+    return estadoArAtual ? "Ligado" : "Desligado";
+}
