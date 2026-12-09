@@ -25,18 +25,26 @@ O sistema resolve esse problema automatizando o monitoramento ambiental e o cont
 ---
 
 ### Requisitos Funcionais (RF)
-* **RF-DISP-01 (Exibição de Leituras Ambientais):** O display LCD 16x2 deve exibir a temperatura ambiente atual (°C), a temperatura alvo definida e a umidade relativa do ar (%).
-* **RF-DISP-02 (Alternância de Telas):** O utilizador deve conseguir alternar entre a tela principal (Temperatura/Status do Ar-Condicionado) e a tela secundária (Umidade/Detalhes) através de um botão físico.
-* **RF-DISP-03 (Hierarquia de Avisos Críticos):** O display deve sobrepor as telas normais para exibir alertas prioritários na seguinte ordem:
-  1. Falha de leitura nos sensores (`ERRO SENSOR`);
-  2. Bloqueio por feriado ou fora de expediente (`MODO FERIADO`);
-  3. Desligamento automático por ausência de ocupação (`SALA VAZIA / STANDBY`).
-* **RF-DISP-04 (Estado de Operação):** O visor deve indicar claramente se o ar-condicionado se encontra `LIGADO` ou `DESLIGADO`.
+* **RF-DISP-01 (Exibição de Leituras Ambientais):** O display LCD 16x2 deve exibir a temperatura interna (`In`), a temperatura externa (`Ex`), a temperatura alvo definida (`°C`) e a umidade relativa do ar (`%`).
+* **RF-DISP-02 (Alternância Automática e Manual de Telas):** O sistema deve alternar automaticamente a cada 4 segundos entre a tela principal (Temperaturas e Modo/Alvo) e a tela secundária (Umidade, Presença PIR, Modo Noite e Feriado), permitindo também o avanço manual imediato através de um botão físico.
+* **RF-DISP-03 (Hierarquia de Avisos Críticos):** O display deve sobrepor as telas normais para exibir alertas prioritários na seguinte ordem de severidade:
+  1. Falha de leitura no sensor DHT (`ERRO: SENSOR DHT` / `MODO SEGUR. 23C`);
+  2. Alerta ambiental crítico (`ALERTA! VERIFIC.` / `CALOR/UMID ALTA`);
+  3. Perda de conexão com a rede (`AVISO: SEM WIFI` / `MODO OFFLINE`);
+  4. Indisponibilidade da API externa (`AVISO: FALHA API` / `CACHE CLIMA ATIV`).
+* **RF-DISP-04 (Estado de Operação):** O visor deve indicar claramente o modo de operação atual do ar-condicionado na linha inferior da tela principal.
 
 ### Requisitos Não Funcionais (RNF)
+<<<<<<< HEAD
+* **RNF-DISP-01 (Comunicação I2C):** O display deve comunicar com o **ESP32-S3** via protocolo I2C (endereço padrão `0x27`), utilizando os pinos `PIN_SDA` e `PIN_SCL` configurados no firmware.
+* **RNF-DISP-02 (Atualização Não Bloqueante):** A temporização de troca de telas e atualização do ecrã deve ser controlada via `millis()` sem o uso de `delay()` bloqueante, garantindo resposta imediata ao botão e aos demais módulos.
+* **RNF-DISP-03 (Legibilidade):** As mensagens devem ser formatadas com tamanho fixo (`16 colunas por 2 linhas`) sem cortes de palavras essenciais ou caracteres residuais de telas anteriores.
+---
+=======
 * **RNF-DISP-01 (Comunicação I2C):** O display deve comunicar com o ESP32 via protocolo I2C (endereço padrão `0x27`), utilizando os pinos `GPIO 21` (SDA) e `GPIO 22` (SCL).
 * **RNF-DISP-02 (Atualização Não Bloqueante):** A taxa de atualização do ecrã deve ser controlada por temporização via `millis()` (intervalo de 500 ms) para evitar *flickering* e não bloquear a execução dos demais módulos.
 * **RNF-DISP-03 (Legibilidade):** As mensagens devem respeitar o limite físico de 16 colunas por 2 linhas sem cortes de palavras essenciais ou caracteres residuais de telas anteriores.
+>>>>>>> 7c222c7d98bc77713baaa615e779cb32adf9cfee
 
 ## 3. Lista de Materiais (Hardware)
 
