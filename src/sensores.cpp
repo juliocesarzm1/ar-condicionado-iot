@@ -52,3 +52,7 @@ void definirEstadoAr(bool ligar, uint8_t temperatura) {
 bool obterEstadoAr() {
     return estadoArLigado;
 }
+
+const char* obterTextoEstadoAr() {
+    return estadoArLigado ? "Ligado" : "Desligado";
+}
