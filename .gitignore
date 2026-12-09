@@ -17,3 +17,8 @@ data/certs/
 *.der
 *private*
 *certificate*
+.pio/
+projeto.txt
+*.zip
+include/secrets.h
+data/certs/

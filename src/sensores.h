@@ -3,11 +3,8 @@
 
 #include <Arduino.h>
 
-#define PINO_DHT 4
-#define TIPO_DHT DHT22
-#define PINO_RELE 26
-
 struct DadosSensores {
+    bool presenca;
     float temperatura;
     float umidade;
     bool arLigado;
@@ -15,7 +12,7 @@ struct DadosSensores {
 
 void inicializarSensores();
 DadosSensores lerSensores();
-void definirEstadoAr(bool ligar);
+void definirEstadoAr(bool ligar, uint8_t temperatura = 24);
 bool obterEstadoAr();
 
 #endif

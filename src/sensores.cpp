@@ -1,43 +1,54 @@
 #include "sensores.h"
 #include <DHT.h>
+#include <IRremoteESP8266.h>
+#include <IRsend.h>
+#include <ir_Fujitsu.h>
+
+constexpr uint8_t PINO_DHT = 4;
+constexpr uint8_t PINO_PIR = 5;
+constexpr uint8_t PINO_IR  = 6;
+
+#define TIPO_DHT DHT22
 
 static DHT dht(PINO_DHT, TIPO_DHT);
-static bool estadoArAtual = false;
-static float ultimaTempValida = 24.0;
-static float ultimaUmidValida = 50.0;
+static IRFujitsuAC ac(PINO_IR, false);
+static bool estadoArLigado = false;
 
 void inicializarSensores() {
+    pinMode(PINO_PIR, INPUT);
     dht.begin();
-    pinMode(PINO_RELE, OUTPUT);
-    digitalWrite(PINO_RELE, LOW);
-    estadoArAtual = false;
+    ac.begin();
+
+    ac.setModel(fujitsu_ac_remote_model_t::ARRAH2E);
+    ac.setSwing(kFujitsuAcSwingOff);
+    ac.setMode(kFujitsuAcModeCool);
+    ac.setFanSpeed(kFujitsuAcFanAuto);
 }
 
 DadosSensores lerSensores() {
     DadosSensores dados;
-
-    float temp = dht.readTemperature();
-    float umid = dht.readHumidity();
-
-    if (!isnan(temp)) {
-        ultimaTempValida = temp;
-    }
-    if (!isnan(umid)) {
-        ultimaUmidValida = umid;
-    }
-
-    dados.temperatura = ultimaTempValida;
-    dados.umidade = ultimaUmidValida;
-    dados.arLigado = estadoArAtual;
-
+    dados.presenca = (digitalRead(PINO_PIR) == HIGH);
+    dados.temperatura = dht.readTemperature();
+    dados.umidade = dht.readHumidity();
+    dados.arLigado = estadoArLigado;
     return dados;
 }
 
-void definirEstadoAr(bool ligar) {
-    estadoArAtual = ligar;
-    digitalWrite(PINO_RELE, ligar ? HIGH : LOW);
+void definirEstadoAr(bool ligar, uint8_t temperatura) {
+    if (ligar) {
+        ac.on();
+        ac.setMode(kFujitsuAcModeCool);
+        ac.setFanSpeed(kFujitsuAcFanAuto);
+        ac.setTemp(temperatura);
+        ac.send();
+        estadoArLigado = true;
+    } else {
+        ac.off();
+        ac.send();
+        estadoArLigado = false;
+    }
 }
 
 bool obterEstadoAr() {
-    return estadoArAtual;
+    return estadoArLigado;
 }
