@@ -21,7 +21,6 @@ void climaInfo(int id) {
 
     filtroClima["current"]["temperature_2m"] = true;
     filtroClima["current"]["relative_humidity_2m"] = true;
-    filtroClima["current"]["apparent_temperature"] = true;
 
     DeserializationError codigoStatusJson = deserializeJson(docClima, jsonClima, DeserializationOption::Filter(filtroClima));
 
@@ -32,12 +31,10 @@ void climaInfo(int id) {
 
     float temperaturaAtual = docClima["current"]["temperature_2m"] | 0.0f;
     float umidadeDoAr = docClima["current"]["relative_humidity_2m"] | 0.0f;
-    float sensacaoTermica = docClima["current"]["apparent_temperature"] | 0.0f;
 
     Serial.println("\n================================");
     Serial.printf("Temperatura: %.1f C\n", temperaturaAtual);
     Serial.printf("Umidade: %.0f %%\n", umidadeDoAr);
-    Serial.printf("Sensacao Termica: %.1f C\n", sensacaoTermica);
 }
 
 String pedirDadosClimaApi() {

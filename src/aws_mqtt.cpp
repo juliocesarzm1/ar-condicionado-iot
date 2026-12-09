@@ -19,26 +19,11 @@ static time_t tempoAgora_posix();
 const uint8_t QNT_FALHAS_ABRIR_PORTAL = 3;
 const uint32_t TEMPO_PORTAL_SEG = 120;
 
-// ===== AWS IOT CORE (LittleFS) =====
-#define CERT_CA "/certs/AmazonRootCA1.pem"
-#define CERT_DISPOSITIVO "/certs/dispositivo.crt"
-#define CERT_CHAVE "/certs/private.key"
-
 // ===== RELOGIO =====
 #define FUSO_HORARIO_LOCAL "<-03>3"
 #define SERVIDOR_NTP_1 "pool.ntp.org"
 #define SERVIDOR_NTP_2 "time.google.com"
 const time_t TIMESTAMP_MINIMO = 1767225600;
-
-const char *TOPICO_PUB[2] = {
-    BASE_TOPICO "/telemetria",
-    BASE_TOPICO "/resposta",
-};
-
-const char *TOPICO_SUB[2] = {
-    BASE_TOPICO "/comando",
-    TOPICO_SHADOW_DLT,
-};
 
 ConfigTopicos topicos = {TOPICO_PUB, 2, TOPICO_SUB, 2};
 
@@ -123,7 +108,7 @@ void iniciarConexao()
   conectividade.registrarCallbackMensagem(aoReceberMensagemMQTT);
 
   ConfigAWS confAWS = {AWS_IOT_ENDPOINT, PORTA_BROKER, DISPOSITIVO, CERT_CA, CERT_DISPOSITIVO, CERT_CHAVE};
-  conectividade.beginAWS({WIFI_SSID, WIFI_PASSWORD}, confAWS, topicos);
+  conectividade.beginAWS({PORTAL_AP_SSID, PORTAL_AP_PASSWORD}, confAWS, topicos);
 }
 
 void atualizarConexao()
