@@ -13,6 +13,7 @@ constexpr uint8_t PINO_IR  = 6;
 static DHT dht(PINO_DHT, TIPO_DHT);
 static IRFujitsuAC ac(PINO_IR, false);
 static bool estadoArLigado = false;
+static uint8_t temperaturaAlvoAr = 24;
 
 void inicializarSensores() {
     pinMode(PINO_PIR, INPUT);
@@ -36,10 +37,14 @@ DadosSensores lerSensores() {
 
 void definirEstadoAr(bool ligar, uint8_t temperatura) {
     if (ligar) {
+        if (temperatura < 18) temperatura = 18;
+        if (temperatura > 30) temperatura = 30;
+        temperaturaAlvoAr = temperatura;
+
         ac.on();
         ac.setMode(kFujitsuAcModeCool);
         ac.setFanSpeed(kFujitsuAcFanAuto);
-        ac.setTemp(temperatura);
+        ac.setTemp(temperaturaAlvoAr);
         ac.send();
         estadoArLigado = true;
     } else {
@@ -51,6 +56,10 @@ void definirEstadoAr(bool ligar, uint8_t temperatura) {
 
 bool obterEstadoAr() {
     return estadoArLigado;
+}
+
+uint8_t obterTemperaturaAlvoAr() {
+    return temperaturaAlvoAr;
 }
 
 const char* obterTextoEstadoAr() {
