@@ -83,6 +83,7 @@ void atualizarDisplay(const EstadoSistema &estado) {
         snprintf(linha0, sizeof(linha0), "Umid:%2.0f%%  PIR:%s", estado.umidadeInterna, estado.presencaDetectada ? "SIM" : "NAO");
         snprintf(linha1, sizeof(linha1), "Noite:%s Fer:%s", estado.modoNoite ? "S" : "N", estado.ehFeriado ? "SIM" : "NAO");
     }
+    //*99999
 
     lcd.setCursor(0, 0);
     lcd.print(linha0);
