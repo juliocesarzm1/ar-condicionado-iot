@@ -87,11 +87,22 @@ void loop() {
 
     if (millis() - ultimoTesteSensor >= INTERVALO_TESTE_MS) {
         ultimoTesteSensor = millis();
-        Serial.printf("Temp: %.1f C | Umid: %.1f %% | PIR: %s | AC: %s\n",
-                      dados.temperatura,
-                      dados.umidade,
-                      dados.presenca ? "SIM" : "NAO",
-                      obterTextoEstadoAr());
+        if (portalEstaAtivo()) {
+            Serial.printf("Temp: %.1f C | Umid: %.1f %% | PIR: %s | AC: %s | PORTAL ATIVO: '%s' (http://%s)\n",
+                          dados.temperatura,
+                          dados.umidade,
+                          dados.presenca ? "SIM" : "NAO",
+                          obterTextoEstadoAr(),
+                          PORTAL_AP_SSID,
+                          WiFi.softAPIP().toString().c_str());
+        } else {
+            Serial.printf("Temp: %.1f C | Umid: %.1f %% | PIR: %s | AC: %s | WiFi: %s (envie 'p' para abrir portal)\n",
+                          dados.temperatura,
+                          dados.umidade,
+                          dados.presenca ? "SIM" : "NAO",
+                          obterTextoEstadoAr(),
+                          wifiConectado ? WiFi.localIP().toString().c_str() : "desconectado");
+        }
     }
 
     if (Serial.available() > 0) {

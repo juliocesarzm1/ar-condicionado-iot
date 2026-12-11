@@ -7,5 +7,6 @@ void iniciarConexao();
 void atualizarConexao();
 void enviarTelemetria();
 void abrirPortalConfiguracao();
+bool portalEstaAtivo();
 
 #endif

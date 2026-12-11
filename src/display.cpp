@@ -17,6 +17,7 @@ static bool ultimoEstadoBotao = HIGH;
 static unsigned long ultimoDebounceBotao_ms = 0;
 static bool estadoLedVermelho = false;
 static bool estadoLedVerde = false;
+static bool lcdDisponivel = false;
 
 static void estadoLeds();
 static void botaoPressionado();
@@ -37,20 +38,21 @@ void iniciarDisplay()
     byte erro = Wire.endTransmission();
     if (erro == 0)
     {
+        lcdDisponivel = true;
         Serial.println("[Display] LCD I2C (0x27) encontrado com sucesso!");
+        lcd.init();
+        lcd.backlight();
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("SENAI IoT AC");
+        lcd.setCursor(0, 1);
+        lcd.print("Iniciando...");
     }
     else
     {
-        Serial.println("[Display] ERRO: LCD nao encontrado em 0x27! Verifique SDA/SCL/VCC/GND.");
+        lcdDisponivel = false;
+        Serial.println("[Display] AVISO: LCD nao encontrado em 0x27! Verifique SDA/SCL/VCC/GND.");
     }
-
-    lcd.init();
-    lcd.backlight();
-    lcd.clear();
-    lcd.setCursor(0, 0);
-    lcd.print("SENAI IoT AC");
-    lcd.setCursor(0, 1);
-    lcd.print("Iniciando...");
 }
 
 static void estadoLeds()
@@ -85,6 +87,7 @@ static void botaoPressionado()
 
 static void escreverLinhaLcd(uint8_t linha, const char *texto)
 {
+    if (!lcdDisponivel) return;
     char buffer[17];
     snprintf(buffer, sizeof(buffer), "%-16.16s", texto);
     lcd.setCursor(0, linha);

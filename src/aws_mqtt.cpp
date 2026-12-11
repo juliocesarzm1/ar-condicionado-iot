@@ -107,14 +107,42 @@ void iniciarConexao()
 
   ConfigAWS confAWS = {AWS_IOT_ENDPOINT, PORTA_BROKER, DISPOSITIVO, CERT_CA, CERT_DISPOSITIVO, CERT_CHAVE};
   conectividade.beginAWS(WIFI_SALVO, confAWS, topicos);
+
+  if (conectividade.portalAtivo())
+  {
+    Serial.printf("[PORTAL] Rede '%s' aberta! Conecte-se e acesse http://%s\n",
+                  PORTAL_AP_SSID, WiFi.softAPIP().toString().c_str());
+  }
+  else
+  {
+    Serial.printf("[WIFI] Usando rede salva: '%s' (envie 'p' ou segure BOOT 3s para abrir portal)\n",
+                  conectividade.ssidAtual().c_str());
+  }
 }
 
 void abrirPortalConfiguracao()
 {
   if (conectividade.portalAtivo())
+  {
+    Serial.printf("[PORTAL] Ja aberto: '%s' em http://%s\n",
+                  PORTAL_AP_SSID, WiFi.softAPIP().toString().c_str());
     return;
-  Serial.printf("Abrindo portal Wi-Fi '%s'...\n", PORTAL_AP_SSID);
-  conectividade.iniciarPortalConfiguracao(PORTAL_AP_SSID, PORTAL_AP_PASSWORD, TEMPO_PORTAL_SEG);
+  }
+  Serial.printf("[PORTAL] Abrindo rede '%s'...\n", PORTAL_AP_SSID);
+  if (conectividade.iniciarPortalConfiguracao(PORTAL_AP_SSID, PORTAL_AP_PASSWORD, TEMPO_PORTAL_SEG))
+  {
+    Serial.printf("[PORTAL] Ativo! Conecte-se em '%s' e acesse http://%s\n",
+                  PORTAL_AP_SSID, WiFi.softAPIP().toString().c_str());
+  }
+  else
+  {
+    Serial.println("[PORTAL] ERRO ao iniciar ponto de acesso (softAP)!");
+  }
+}
+
+bool portalEstaAtivo()
+{
+  return conectividade.portalAtivo();
 }
 
 void atualizarConexao()
