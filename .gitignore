@@ -7,7 +7,7 @@
 .vscode/ipch
 compile_commands.json
 
-# Credenciais, senhas e certificados da AWS
+# Credenciais, senhas e certificados da AWS IoT Core
 src/secrets.cpp
 certs/
 data/certs/
