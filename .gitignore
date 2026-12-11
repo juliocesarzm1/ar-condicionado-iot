@@ -7,7 +7,7 @@
 .vscode/ipch
 compile_commands.json
 
-# Credenciais, senhas e certificados da AWS (OBRIGATÓRIO)
+# Credenciais, senhas e certificados da AWS
 src/secrets.cpp
 certs/
 data/certs/
