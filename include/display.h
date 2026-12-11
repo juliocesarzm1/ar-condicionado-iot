@@ -4,38 +4,34 @@
 #include <Arduino.h>
 
 #ifndef PIN_SDA
-#define PIN_SDA 21
+#define PIN_SDA 8
 #endif
 
 #ifndef PIN_SCL
-#define PIN_SCL 22
+#define PIN_SCL 9
 #endif
 
-const uint32_t PINO_BOOT = 16;
-const uint32_t LED_VERMELHO = 2;
-const uint32_t LED_VERDE = 4;
-
-bool estadoAtualBotao = false;
-bool ultimoEstadoBotao = false;
-bool estadoLedVermelho = false;
-bool estadoLedVerde = false;
+constexpr uint8_t PINO_BOTAO_DISPLAY = 16;
+constexpr uint8_t LED_VERMELHO = 2;
+constexpr uint8_t LED_VERDE = 15;
 
 struct EstadoSistema {
-    float tempInterna = 0.0;
-    float umidadeInterna = 0.0;
-    float tempExterna = 0.0;
-    float tempAlvo = 23.0;
+    float tempInterna = NAN;
+    float umidadeInterna = NAN;
+    float tempExterna = NAN;
+    float tempAlvo = 24.0;
     String modoOperacao = "OFF";
+    bool arLigado = false;
+    bool presencaDetectada = false;
     bool modoNoite = false;
     bool wifiConectado = false;
     bool erroDHT = false;
     bool erroAPI = false;
     bool alertaCritico = false;
+    String turnoNtp = "--";
+    String horaAtual = "--:--";
 };
 
-static void estadoLeds();
-static void botaoPressionado();
-static void escreverLinhaLcd(uint8_t linha, const char *texto);
 void iniciarDisplay();
 void avancarTelaManual();
 void atualizarDisplay(const EstadoSistema &estado);
