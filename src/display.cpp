@@ -5,17 +5,30 @@
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-unsigned long ultimaTrocaTela = 0;
-int telaAtual = 0;
-const unsigned long INTERVALO_TELA_MS = 4000;
+static unsigned long ultimaTrocaTela = 0;
+static unsigned long ultimaAtualizacaoLcd_ms = 0;
+static int telaAtual = 0;
+static bool forcarAtualizacaoLcd = true;
+static const unsigned long INTERVALO_TELA_MS = 4000;
+static const unsigned long INTERVALO_REDRAW_LCD_MS = 500;
+
+static bool estadoAtualBotao = HIGH;
+static bool ultimoEstadoBotao = HIGH;
+static unsigned long ultimoDebounceBotao_ms = 0;
+static bool estadoLedVermelho = false;
+static bool estadoLedVerde = false;
+
+static void estadoLeds();
+static void botaoPressionado();
+static void escreverLinhaLcd(uint8_t linha, const char *texto);
 
 void iniciarDisplay()
 {
-    pinMode(PINO_BOOT, INPUT_PULLUP);
+    pinMode(PINO_BOTAO_DISPLAY, INPUT_PULLUP);
     pinMode(LED_VERMELHO, OUTPUT);
     pinMode(LED_VERDE, OUTPUT);
 
-    ultimoEstadoBotao = digitalRead(PINO_BOOT);
+    ultimoEstadoBotao = digitalRead(PINO_BOTAO_DISPLAY);
 
     Serial.println("[Display] Iniciando barramento I2C...");
     Wire.begin(PIN_SDA, PIN_SCL);
@@ -42,7 +55,7 @@ void iniciarDisplay()
 
 static void estadoLeds()
 {
-    if (estadoArLigado)
+    if (obterEstadoAr())
     {
         estadoLedVerde = true;
         estadoLedVermelho = false;
@@ -59,10 +72,12 @@ static void estadoLeds()
 
 static void botaoPressionado()
 {
-    estadoAtualBotao = digitalRead(PINO_BOOT);
-    if (estadoAtualBotao == LOW && ultimoEstadoBotao == HIGH)
+    estadoAtualBotao = digitalRead(PINO_BOTAO_DISPLAY);
+    if (estadoAtualBotao == LOW && ultimoEstadoBotao == HIGH &&
+        (millis() - ultimoDebounceBotao_ms >= 200))
     {
-        Serial.println("[Display] Botão pressionado!");
+        ultimoDebounceBotao_ms = millis();
+        Serial.println("[Display] Botao pressionado!");
         avancarTelaManual();
     }
     ultimoEstadoBotao = estadoAtualBotao;
@@ -80,12 +95,27 @@ void avancarTelaManual()
 {
     telaAtual = (telaAtual + 1) % 2;
     ultimaTrocaTela = millis();
+    forcarAtualizacaoLcd = true;
 }
 
 void atualizarDisplay(const EstadoSistema &estado)
 {
     botaoPressionado();
     estadoLeds();
+
+    if (millis() - ultimaTrocaTela >= INTERVALO_TELA_MS)
+    {
+        telaAtual = (telaAtual + 1) % 2;
+        ultimaTrocaTela = millis();
+        forcarAtualizacaoLcd = true;
+    }
+
+    if (!forcarAtualizacaoLcd && (millis() - ultimaAtualizacaoLcd_ms < INTERVALO_REDRAW_LCD_MS))
+    {
+        return;
+    }
+    ultimaAtualizacaoLcd_ms = millis();
+    forcarAtualizacaoLcd = false;
 
     if (estado.erroDHT)
     {
@@ -113,12 +143,6 @@ void atualizarDisplay(const EstadoSistema &estado)
         escreverLinhaLcd(0, "AVISO: FALHA API");
         escreverLinhaLcd(1, "CACHE CLIMA ATIV");
         return;
-    }
-
-    if (millis() - ultimaTrocaTela >= INTERVALO_TELA_MS)
-    {
-        telaAtual = (telaAtual + 1) % 2;
-        ultimaTrocaTela = millis();
     }
 
     char linha0[17];

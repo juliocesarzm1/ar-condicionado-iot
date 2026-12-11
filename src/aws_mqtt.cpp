@@ -16,17 +16,17 @@ static void aoReceberMensagemMQTT(const char *topico, const String &mensagem);
 static time_t tempoAgora_posix();
 
 const uint8_t QNT_FALHAS_ABRIR_PORTAL = 3;
-const uint32_t TEMPO_PORTAL_SEG = 120;
+const uint32_t TEMPO_PORTAL_SEG = 300;
 
 #define FUSO_HORARIO_LOCAL "<-03>3"
 #define SERVIDOR_NTP_1 "pool.ntp.org"
 #define SERVIDOR_NTP_2 "time.google.com"
 const time_t TIMESTAMP_MINIMO = 1767225600;
 
-ConfigTopicos topicos = {TOPICO_PUB, 2, TOPICO_SUB, 2};
+static ConfigTopicos topicos = {TOPICO_PUB, 2, TOPICO_SUB, 2};
 
-const int PINO_BOOT = 0;
-const uint32_t TEMPO_BOTAO_ABRIR_PORTAL_MS = 3000;
+static const int PINO_BOOT_PORTAL = 0;
+static const uint32_t TEMPO_BOTAO_ABRIR_PORTAL_MS = 3000;
 
 static bool interpretarPower(JsonVariantConst obj, bool &novoEstado)
 {
@@ -90,7 +90,8 @@ static bool interpretarTemperatura(JsonVariantConst obj, uint8_t &novaTemp)
 
 void iniciarConexao()
 {
-  pinMode(PINO_BOOT, INPUT_PULLUP);
+  configurarDebug(DEBUG_INFO, -1, 0);
+  pinMode(PINO_BOOT_PORTAL, INPUT_PULLUP);
 
   conectividade.configurarBufferMQTT(512);
   conectividade.definirPortalAutomatico(true, PORTAL_AP_SSID, PORTAL_AP_PASSWORD, QNT_FALHAS_ABRIR_PORTAL);
@@ -105,7 +106,15 @@ void iniciarConexao()
   conectividade.registrarCallbackMensagem(aoReceberMensagemMQTT);
 
   ConfigAWS confAWS = {AWS_IOT_ENDPOINT, PORTA_BROKER, DISPOSITIVO, CERT_CA, CERT_DISPOSITIVO, CERT_CHAVE};
-  conectividade.beginAWS({WIFI_SSID, WIFI_PASSWORD}, confAWS, topicos);
+  conectividade.beginAWS(WIFI_SALVO, confAWS, topicos);
+}
+
+void abrirPortalConfiguracao()
+{
+  if (conectividade.portalAtivo())
+    return;
+  Serial.printf("Abrindo portal Wi-Fi '%s'...\n", PORTAL_AP_SSID);
+  conectividade.iniciarPortalConfiguracao(PORTAL_AP_SSID, PORTAL_AP_PASSWORD, TEMPO_PORTAL_SEG);
 }
 
 void atualizarConexao()
@@ -251,7 +260,7 @@ static void verificarBotao()
 {
   static uint32_t tempoInicioAperto_ms = 0;
 
-  bool estadoBotao = digitalRead(PINO_BOOT);
+  bool estadoBotao = digitalRead(PINO_BOOT_PORTAL);
   if (estadoBotao == HIGH)
   {
     tempoInicioAperto_ms = 0;
@@ -266,8 +275,5 @@ static void verificarBotao()
   if (millis() - tempoInicioAperto_ms < TEMPO_BOTAO_ABRIR_PORTAL_MS)
     return;
 
-  if (conectividade.portalAtivo())
-    return;
-
-  conectividade.iniciarPortalConfiguracao(PORTAL_AP_SSID, PORTAL_AP_PASSWORD, TEMPO_PORTAL_SEG);
+  abrirPortalConfiguracao();
 }
