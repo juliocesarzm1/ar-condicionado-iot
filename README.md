@@ -32,8 +32,3 @@ ar-condicionado-iot/
     ├── display.cpp                 ← Renderização dos dados e status no display
     ├── aws_mqtt.cpp                ← Gerenciamento Wi-Fi, Portal AP, mTLS AWS IoT e callbacks MQTT
     └── api_clima.cpp               ← Requisições HTTP/JSON para clima externo
-```odos do ar-condicionado
-    ├── sensores.cpp                ← Implementação da leitura do DHT22 e emissão IR
-    ├── display.cpp                 ← Renderização dos dados e status no display
-    ├── aws_mqtt.cpp                ← Gerenciamento Wi-Fi, Portal AP, mTLS AWS IoT e callbacks MQTT
-    └── api_clima.cpp               ← Requisições HTTP/JSON para clima externo
