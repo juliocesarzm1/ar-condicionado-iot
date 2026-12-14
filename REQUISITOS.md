@@ -47,7 +47,6 @@ O sistema resolve esse problema automatizando o monitoramento ambiental e o cont
 | :--- | :--- | :--- | :--- |
 | Microcontrolador | ESP32-S3 DevKitC-1 | — | Processamento, Wi-Fi e comunicação MQTT com TLS |
 | Sensor de Temp. e Umidade | DHT22 | GPIO 4 | Leitura da temperatura e umidade interna da sala |
-| Sensor de Presença | PIR HC-SR501 | GPIO 15 | Detecção de presença/ocupação na sala de aula |
 | Display | LCD 16x2 com módulo I2C | SDA: GPIO 8 / SCL: GPIO 9 | Exibição das leituras, dados da API, status Wi-Fi/AWS e alertas |
 | Atuador 1 (Ar-Condicionado) | LED Verde + Resistor 220Ω (ou Módulo Relé) | GPIO 5 | Indica/aciona o estado ligado/desligado do ar-condicionado |
 | Atuador 2 (Status / Alerta) | LED Vermelho + Resistor 220Ω | GPIO 6 | Sinalização visual de alerta crítico ou falha de conexão |
@@ -111,7 +110,3 @@ O sistema resolve esse problema automatizando o monitoramento ambiental e o cont
   - **Critérios de Aceitação:**
     - Cada mensagem enviada no tópico `senai134/ar-condicionado/telemetria` é gravada no DynamoDB com chave de partição `dispositivo` e chave de classificação `timestamp`.
     - Ao enviar um comando JSON no tópico `/comando` ou alterar o `desired` no Device Shadow, a placa executa a ação em até 2 segundos e responde em `/resposta`.
-
----
-
-## 8. Diagrama da Arquitetura

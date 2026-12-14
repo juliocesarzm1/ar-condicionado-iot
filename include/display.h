@@ -22,7 +22,6 @@ struct EstadoSistema {
     float tempAlvo = 24.0;
     String modoOperacao = "OFF";
     bool arLigado = false;
-    bool presencaDetectada = false;
     bool modoNoite = false;
     bool wifiConectado = false;
     bool erroDHT = false;

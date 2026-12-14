@@ -4,7 +4,6 @@
 #include <Arduino.h>
 
 struct DadosSensores {
-    bool presenca;
     float temperatura;
     float umidade;
     bool arLigado;

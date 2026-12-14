@@ -93,7 +93,8 @@ void iniciarConexao()
   configurarDebug(DEBUG_INFO, -1, 0);
   pinMode(PINO_BOOT_PORTAL, INPUT_PULLUP);
 
-  conectividade.configurarBufferMQTT(512);
+  // Buffer de 2048 bytes para suportar payloads de delta da AWS Shadow com metadata
+  conectividade.configurarBufferMQTT(2048);
   conectividade.definirPortalAutomatico(true, PORTAL_AP_SSID, PORTAL_AP_PASSWORD, QNT_FALHAS_ABRIR_PORTAL);
 
   conectividade.registrarCallbackPortalSalvo(aoSalvarPortal);
@@ -177,12 +178,28 @@ static void aoDesconectarWiFi()
 static void aoConectarMQTT()
 {
   Serial.printf("Conectado ao Broker %s:%d como %s\n", AWS_IOT_ENDPOINT, PORTA_BROKER, DISPOSITIVO);
+  publicarEstadoShadow();
   enviarTelemetria();
 }
 
 static void aoDesconectarMQTT()
 {
-  Serial.println("Broker desconectado - mensagens serão salvas em fila.");
+  Serial.println("Broker desconectado - mensagens serao salvas em fila.");
+}
+
+void publicarEstadoShadow()
+{
+  JsonDocument shadowDoc;
+  JsonObject reported = shadowDoc["state"]["reported"].to<JsonObject>();
+  reported["power"] = obterEstadoAr();
+  reported["Power"] = obterTextoEstadoAr();
+  reported["temperatura"] = obterTemperaturaAlvoAr();
+  reported["Temperatura_AC"] = obterTemperaturaAlvoAr();
+  reported["modo"] = obterEstadoAr() ? "Cool" : "Off";
+
+  String shadowJson;
+  serializeJson(shadowDoc, shadowJson);
+  conectividade.publicar(TOPICO_SHADOW_UPD, shadowJson);
 }
 
 static void aoReceberMensagemMQTT(const char *topico, const String &mensagem)
@@ -197,8 +214,15 @@ static void aoReceberMensagemMQTT(const char *topico, const String &mensagem)
     return;
   }
 
-  JsonVariantConst payload = doc["state"].is<JsonObjectConst>() ? doc["state"].as<JsonVariantConst>()
-                                                                : doc.as<JsonVariantConst>();
+  JsonVariantConst payload = doc.as<JsonVariantConst>();
+  if (payload["state"].is<JsonObjectConst>())
+  {
+    payload = payload["state"].as<JsonVariantConst>();
+    if (payload["desired"].is<JsonObjectConst>())
+    {
+      payload = payload["desired"].as<JsonVariantConst>();
+    }
+  }
 
   bool novoEstado = obterEstadoAr();
   uint8_t novaTemp = obterTemperaturaAlvoAr();
@@ -232,15 +256,23 @@ static void aoReceberMensagemMQTT(const char *topico, const String &mensagem)
   serializeJson(resp, respJson);
   conectividade.publicar(1, respJson);
 
-  if (strcmp(topico, TOPICO_SHADOW_DLT) == 0)
-  {
-    JsonDocument shadowDoc;
-    shadowDoc["state"]["reported"]["power"] = obterEstadoAr();
-    shadowDoc["state"]["reported"]["temperatura"] = obterTemperaturaAlvoAr();
-    String shadowJson;
-    serializeJson(shadowDoc, shadowJson);
-    conectividade.publicar(TOPICO_SHADOW_UPD, shadowJson);
-  }
+  // Atualiza state.reported na Classic Shadow e espelha eventuais chaves recebidas no delta
+  JsonDocument shadowDoc;
+  JsonObject reported = shadowDoc["state"]["reported"].to<JsonObject>();
+  reported["power"] = obterEstadoAr();
+  reported["Power"] = obterTextoEstadoAr();
+  reported["temperatura"] = obterTemperaturaAlvoAr();
+  reported["Temperatura_AC"] = obterTemperaturaAlvoAr();
+  reported["modo"] = obterEstadoAr() ? "Cool" : "Off";
+
+  if (!payload["ligar"].isNull()) reported["ligar"] = obterEstadoAr();
+  if (!payload["arLigado"].isNull()) reported["arLigado"] = obterEstadoAr();
+  if (!payload["ar_ligado"].isNull()) reported["ar_ligado"] = obterEstadoAr();
+  if (!payload["temp"].isNull()) reported["temp"] = obterTemperaturaAlvoAr();
+
+  String shadowJson;
+  serializeJson(shadowDoc, shadowJson);
+  conectividade.publicar(TOPICO_SHADOW_UPD, shadowJson);
 
   enviarTelemetria();
 }
@@ -265,7 +297,6 @@ void enviarTelemetria()
   else
     doc["Umidade_Ambiente"] = dados.umidade;
 
-  doc["Presenca"] = dados.presenca;
   doc["timestamp"] = (uint32_t)tempoAgora_posix();
   doc["modo"] = dados.arLigado ? "Cool" : "Off";
 
@@ -287,11 +318,13 @@ static time_t tempoAgora_posix()
 static void verificarBotao()
 {
   static uint32_t tempoInicioAperto_ms = 0;
+  static bool portalAcionadoNesteAperto = false;
 
   bool estadoBotao = digitalRead(PINO_BOOT_PORTAL);
   if (estadoBotao == HIGH)
   {
     tempoInicioAperto_ms = 0;
+    portalAcionadoNesteAperto = false;
     return;
   }
 
@@ -300,8 +333,9 @@ static void verificarBotao()
     tempoInicioAperto_ms = millis();
   }
 
-  if (millis() - tempoInicioAperto_ms < TEMPO_BOTAO_ABRIR_PORTAL_MS)
-    return;
-
-  abrirPortalConfiguracao();
+  if (!portalAcionadoNesteAperto && (millis() - tempoInicioAperto_ms >= TEMPO_BOTAO_ABRIR_PORTAL_MS))
+  {
+    portalAcionadoNesteAperto = true;
+    abrirPortalConfiguracao();
+  }
 }
