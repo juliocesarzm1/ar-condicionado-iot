@@ -9,9 +9,11 @@
 
 unsigned long ultimoTesteSensor = 0;
 const unsigned long INTERVALO_TESTE_MS = 2500;
-unsigned long ultimoUpdateClima_ms = 0;
+
+unsigned long proximaTentativaClima_ms = 0;
 const unsigned long INTERVALO_CLIMA_MS = 300000;
-bool climaInicializado = false;
+const unsigned long RETRY_CLIMA_FALHA_MS = 15000;
+
 unsigned long ultimoTesteIR = 0;
 bool estadoTesteIR = false;
 bool testeIRAutomatico = false;
@@ -48,7 +50,7 @@ void setup() {
     Serial.begin(115200);
     delay(1500);
 
-    Serial.println("--- INICIANDO SISTEMA (DHT22 + PIR + IR + LCD + CLIMA + AWS) ---");
+    Serial.println("--- INICIANDO SISTEMA (DHT22 + IR + LCD + CLIMA + AWS) ---");
 
     inicializarSensores();
     iniciarDisplay();
@@ -59,10 +61,12 @@ void loop() {
     atualizarConexao();
 
     bool wifiConectado = (WiFi.status() == WL_CONNECTED);
-    if (wifiConectado && (!climaInicializado || (millis() - ultimoUpdateClima_ms >= INTERVALO_CLIMA_MS))) {
-        ultimoUpdateClima_ms = millis();
-        climaInicializado = true;
-        atualizarDadosClima();
+    if (wifiConectado && (millis() >= proximaTentativaClima_ms)) {
+        if (atualizarDadosClima()) {
+            proximaTentativaClima_ms = millis() + INTERVALO_CLIMA_MS;
+        } else {
+            proximaTentativaClima_ms = millis() + RETRY_CLIMA_FALHA_MS;
+        }
     }
 
     DadosSensores dados = lerSensores();
@@ -75,7 +79,6 @@ void loop() {
     estado.tempAlvo = obterTemperaturaAlvoAr();
     estado.modoOperacao = dados.arLigado ? "COOL" : "OFF";
     estado.arLigado = dados.arLigado;
-    estado.presencaDetectada = dados.presenca;
     estado.wifiConectado = wifiConectado;
     estado.erroDHT = isnan(dados.temperatura) || isnan(dados.umidade);
     estado.erroAPI = clima.erro && !clima.valido;
@@ -88,18 +91,16 @@ void loop() {
     if (millis() - ultimoTesteSensor >= INTERVALO_TESTE_MS) {
         ultimoTesteSensor = millis();
         if (portalEstaAtivo()) {
-            Serial.printf("Temp: %.1f C | Umid: %.1f %% | PIR: %s | AC: %s | PORTAL ATIVO: '%s' (http://%s)\n",
+            Serial.printf("Temp: %.1f C | Umid: %.1f %% | AC: %s | PORTAL ATIVO: '%s' (http://%s)\n",
                           dados.temperatura,
                           dados.umidade,
-                          dados.presenca ? "SIM" : "NAO",
                           obterTextoEstadoAr(),
                           PORTAL_AP_SSID,
                           WiFi.softAPIP().toString().c_str());
         } else {
-            Serial.printf("Temp: %.1f C | Umid: %.1f %% | PIR: %s | AC: %s | WiFi: %s (envie 'p' para abrir portal)\n",
+            Serial.printf("Temp: %.1f C | Umid: %.1f %% | AC: %s | WiFi: %s (envie 'p' para abrir portal)\n",
                           dados.temperatura,
                           dados.umidade,
-                          dados.presenca ? "SIM" : "NAO",
                           obterTextoEstadoAr(),
                           wifiConectado ? WiFi.localIP().toString().c_str() : "desconectado");
         }
@@ -111,11 +112,15 @@ void loop() {
             testeIRAutomatico = false;
             estadoTesteIR = true;
             definirEstadoAr(true, 22);
+            publicarEstadoShadow();
+            enviarTelemetria();
             Serial.println("[TESTE IR] Sinal enviado: LIGAR Fujitsu 22C");
         } else if (cmd == '0') {
             testeIRAutomatico = false;
             estadoTesteIR = false;
             definirEstadoAr(false, 22);
+            publicarEstadoShadow();
+            enviarTelemetria();
             Serial.println("[TESTE IR] Sinal enviado: DESLIGAR Fujitsu");
         } else if (cmd == 'p' || cmd == 'P') {
             abrirPortalConfiguracao();
@@ -125,6 +130,8 @@ void loop() {
             if (testeIRAutomatico) {
                 estadoTesteIR = !estadoTesteIR;
                 definirEstadoAr(estadoTesteIR, 22);
+                publicarEstadoShadow();
+                enviarTelemetria();
                 Serial.printf("[TESTE IR AUTO INICIADO] %s\n",
                               estadoTesteIR ? "LIGAR (22C)" : "DESLIGAR");
             } else {
@@ -137,6 +144,8 @@ void loop() {
         ultimoTesteIR = millis();
         estadoTesteIR = !estadoTesteIR;
         definirEstadoAr(estadoTesteIR, 22);
+        publicarEstadoShadow();
+        enviarTelemetria();
         Serial.printf("[TESTE IR AUTO - GPIO 6] Comando enviado: %s\n",
                       estadoTesteIR ? "LIGAR (22C)" : "DESLIGAR");
     }

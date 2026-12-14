@@ -189,11 +189,11 @@ void atualizarDisplay(const EstadoSistema &estado)
     {
         if (isnan(estado.umidadeInterna))
         {
-            snprintf(linha0, sizeof(linha0), "Um:--%%  PIR:%s", estado.presencaDetectada ? "SIM" : "NAO");
+            snprintf(linha0, sizeof(linha0), "Umid. Int: --%%");
         }
         else
         {
-            snprintf(linha0, sizeof(linha0), "Um:%3.0f%% PIR:%s", estado.umidadeInterna, estado.presencaDetectada ? "SIM" : "NAO");
+            snprintf(linha0, sizeof(linha0), "Umid. Int: %3.0f%%", estado.umidadeInterna);
         }
         snprintf(linha1, sizeof(linha1), "T:%-5.5s %s", estado.turnoNtp.c_str(), estado.horaAtual.c_str());
     }

@@ -6,6 +6,7 @@
 void iniciarConexao();
 void atualizarConexao();
 void enviarTelemetria();
+void publicarEstadoShadow();
 void abrirPortalConfiguracao();
 bool portalEstaAtivo();
 

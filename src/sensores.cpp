@@ -5,7 +5,6 @@
 #include <ir_Fujitsu.h>
 
 constexpr uint8_t PINO_DHT = 4;
-constexpr uint8_t PINO_PIR = 5;
 constexpr uint8_t PINO_IR  = 6;
 
 #define TIPO_DHT DHT22
@@ -20,7 +19,6 @@ static float ultimaUmid = NAN;
 static unsigned long ultimaLeituraDht_ms = 0;
 
 void inicializarSensores() {
-    pinMode(PINO_PIR, INPUT);
     dht.begin();
     ac.begin();
 
@@ -40,7 +38,6 @@ DadosSensores lerSensores() {
     }
 
     DadosSensores dados;
-    dados.presenca = (digitalRead(PINO_PIR) == HIGH);
     dados.temperatura = ultimaTemp;
     dados.umidade = ultimaUmid;
     dados.arLigado = estadoArLigado;
